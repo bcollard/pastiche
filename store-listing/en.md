@@ -24,28 +24,28 @@ Text and images, one shortcut
 ## Version Information
 
 **Promotional text** (170):
-Open source clipboard manager for macOS. Press a shortcut, arrow to what you copied, press Return to paste it. Nothing leaves your Mac.
+Open source clipboard manager for macOS. Press a shortcut, arrow to what you copied, press Return, then ⌘V. Nothing leaves your Mac.
 
 **Keywords** (100):
 paste,copy,history,snippet,search,menubar,hotkey,pasteboard,productivity,developer,keyboard,utility
 
 **Description** (4000):
 
-Pastiche is an open-source clipboard manager for macOS. Press a shortcut, pick something you copied earlier, press Return to paste it.
+Pastiche is an open-source clipboard manager for macOS. Press a shortcut, pick something you copied earlier, press Return to copy it, then ⌘V to paste.
 
 WHAT IT DOES
 • Free and open source: MIT licensed, source code at github.com/bcollard/pastiche
 • Keeps a history of what you copy: text and images
 • Opens on a global shortcut, ⌘' by default
-• Move with the arrow keys, paste with Return
+• Move with the arrow keys, pick with Return
 • Filter by type: All, Text or Images
 • Search as you type
-• Pastes into the app you came from, or only copies the item
+• Copies the item and returns to the app you came from, or pastes it for you if you turn on auto-paste
 • A pasted item moves to the top of the list
 • Delete an entry with Backspace
 
 KEYBOARD
-↑ ↓ move · ← → switch type · Tab search · Return paste · ⌘1 to ⌘0 paste a numbered row · ⌫ delete · Esc close
+↑ ↓ move · ← → switch type · Tab search · Return pick · ⌘1 to ⌘0 pick a numbered row · ⌫ delete · Esc close
 
 PRIVACY
 • Nothing leaves your Mac. Pastiche has no network access and no analytics.
@@ -75,7 +75,7 @@ To test:
 
 Pressing Return copies the selected item to the clipboard; press ⌘V to paste it. No permission is needed.
 
-Optional: Settings (⌘,) > Shortcuts > "Paste into the active app automatically" is off by default. When turned on, Pastiche sends ⌘V for you, which macOS only allows with the Accessibility permission, so macOS asks for it then. Add Pastiche in System Settings > Privacy & Security > Accessibility: click +, choose Pastiche, and switch it on.
+Optional: Settings (⌘,) > General > Shortcuts > "Paste into the active app automatically" is off by default. When turned on, Pastiche sends ⌘V for you, which macOS only allows with the Accessibility permission, so macOS asks for it then. Add Pastiche in System Settings > Privacy & Security > Accessibility: click +, choose Pastiche, and switch it on.
 
 The app has no account, no in-app purchase, no network access and no analytics. Clipboard content stays on the device. Privacy policy: https://pastiche.runlocal.dev/privacy.html
 
