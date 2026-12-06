@@ -288,3 +288,18 @@ h1, h2 { font-family: var(--serif); font-weight: 700; text-wrap: balance; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Image viewer ----------
+   app.js wraps every image in <main> in a.zoomable and opens it full screen. */
+a.zoomable { display: block; cursor: zoom-in; }
+a.zoomable img { transition: opacity .15s; }
+a.zoomable:hover img { opacity: .85; }
+.zoom-viewer { position: fixed; inset: 0; z-index: 1000; background: rgba(8, 9, 14, .97); backdrop-filter: blur(4px); display: flex; flex-direction: column; }
+.zoom-viewer[hidden] { display: none; }
+.zoom-bar { background: #0f1118; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 16px; color: #e6e8f2; font-size: 13px; }
+.zoom-bar .zoom-level { margin-right: auto; font-variant-numeric: tabular-nums; color: #b5b9cc; }
+.zoom-bar button { font: inherit; min-width: 36px; height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.08); color: #fff; cursor: pointer; }
+.zoom-bar button:hover { background: rgba(255,255,255,.16); }
+.zoom-stage { flex: 1; overflow: auto; cursor: grab; touch-action: none; overscroll-behavior: contain; }
+.zoom-stage.dragging { cursor: grabbing; }
+.zoom-stage img { display: block; margin: 0 auto 24px; max-width: none; border-radius: 6px; user-select: none; -webkit-user-drag: none; }
