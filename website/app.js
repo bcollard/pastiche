@@ -1,4 +1,5 @@
-/* Pastiche site: theme toggle, copy buttons, the hero demo and the image viewer.
+/* Pastiche site: theme toggle, copy buttons, clock, feature tabs, Keyboard
+   Viewer, the working popup in the hero and the image viewer.
    No dependencies. Everything degrades to a static page without it. */
 (() => {
   "use strict";
@@ -36,112 +37,335 @@
       let ok = false;
       try { await navigator.clipboard.writeText(text); ok = true; }
       catch (e) { ok = fallbackCopy(text); }
+      if (ok) document.dispatchEvent(new CustomEvent("pastiche:copied", { detail: text }));
       const label = button.textContent;
       button.textContent = ok ? "Copied" : "Select & ⌘C";
       setTimeout(() => { button.textContent = label; }, 1400);
     });
   });
 
-  /* ---------- Hero demo ----------
-     Plays the real interaction on the mock popup: open, arrow down, Tab into
-     search, type, Return. Skipped for reduced motion, paused while off-screen
-     or in a background tab. */
-  const mock = $("#mock");
-  if (!mock || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  const rows = [...mock.querySelectorAll(".mock-row")];
-  const list = $("#mockList");
-  const search = $("#mockSearch");
-  const queryEl = $("#mockQuery");
-  const countEl = $("#mockCount");
-  const keycap = $("#keycap");
-  const PLACEHOLDER = "Search (⇥)";
-  const QUERY = "ssh";
-
-  let token = 0;          // bumped to cancel the running loop
-  let selected = 0;
-  let visible = rows.slice();
-
-  const sleep = (ms, mine) => new Promise((resolve) => setTimeout(() => resolve(mine === token), ms));
-
-  function cap(html) { keycap.innerHTML = html; }
-
-  function render() {
-    rows.forEach((row) => row.classList.remove("sel"));
-    visible.forEach((row, i) => { row.querySelector(".num").textContent = String((i + 1) % 10); });
-    if (visible[selected]) visible[selected].classList.add("sel");
-    countEl.textContent = String(visible.length);
+  /* ---------- Menu bar clock ---------- */
+  const clock = $("#clock");
+  if (clock) {
+    const day = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" });
+    const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+    const tick = () => {
+      const now = new Date();
+      clock.textContent = day.format(now).replace(",", "") + "  " + time.format(now);
+    };
+    tick();
+    setInterval(tick, 10000);
   }
 
-  function filter(query) {
-    const terms = query.toLowerCase().split(" ").filter(Boolean);
-    visible = rows.filter((row) => terms.every((term) => row.dataset.q.includes(term)));
-    rows.forEach((row) => { row.hidden = !visible.includes(row); });
+  /* ---------- Feature tabs ----------
+     Without JS every pane is shown, one after the other. */
+  const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
+  if (tabs.length) root.classList.add("js");
+  function selectTab(tab) {
+    tabs.forEach((t) => {
+      t.setAttribute("aria-selected", t === tab);
+      t.tabIndex = t === tab ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).classList.toggle("on", t === tab);
+    });
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => selectTab(tab));
+    tab.addEventListener("keydown", (e) => {
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = tabs[(to + tabs.length) % tabs.length];
+      selectTab(next);
+      next.focus();
+    });
+  });
+
+  /* ---------- Keyboard Viewer ----------
+     Lights the keys of the shortcut under the pointer, and the keys really
+     being pressed. Key names are KeyboardEvent.code values. */
+  const board = $("#board");
+  if (board) {
+    const letters = (s) => [...s].map((c) => ["Key" + c, c]);
+    const layout = [
+      [["Escape", "esc", 1.5], ...[..."1234567890"].map((d) => ["Digit" + d, d]), ["Minus", "-"], ["Equal", "="], ["Backspace", "⌫", 1.5]],
+      [["Tab", "⇥", 1.5], ...letters("QWERTYUIOP"), ["BracketLeft", "["], ["BracketRight", "]"], ["Backslash", "\\", 1.5]],
+      [["CapsLock", "⇪", 1.8], ...letters("ASDFGHJKL"), ["Semicolon", ";"], ["Quote", "'"], ["Enter", "↩", 2.2]],
+      [["ShiftLeft", "⇧", 2.4], ...letters("ZXCVBNM"), ["Comma", ","], ["Period", "."], ["Slash", "/"], ["ShiftRight", "⇧", 2.6]],
+      [["Fn", "fn"], ["ControlLeft", "⌃"], ["AltLeft", "⌥"], ["MetaLeft", "⌘", 1.3], ["Space", "", 5.6], ["MetaRight", "⌘", 1.3], ["AltRight", "⌥"],
+        ["ArrowLeft", "←"], [["ArrowUp", "↑"], ["ArrowDown", "↓"]], ["ArrowRight", "→"]],
+    ];
+    const keyEls = {};
+    const makeKey = ([code, label, width]) => {
+      const el = document.createElement("span");
+      el.className = "key";
+      el.textContent = label;
+      if (width) el.style.setProperty("--w", width);
+      return (keyEls[code] = el);
+    };
+    layout.forEach((cells) => {
+      const line = document.createElement("div");
+      cells.forEach((cell) => {
+        if (!Array.isArray(cell[0])) { line.append(makeKey(cell)); return; }
+        const half = document.createElement("span");
+        half.className = "half";
+        half.append(...cell.map(makeKey));
+        line.append(half);
+      });
+      board.append(line);
+    });
+    const shortcuts = [...document.querySelectorAll("#keys li")];
+    const light = (codes) => Object.entries(keyEls).forEach(([code, el]) => el.classList.toggle("lit", codes.includes(code)));
+    const rest = () => light(shortcuts[0].dataset.keys.split(" "));
+    shortcuts.forEach((li) => {
+      li.addEventListener("pointerenter", () => light(li.dataset.keys.split(" ")));
+      li.addEventListener("pointerleave", rest);
+    });
+    const held = new Set();
+    document.addEventListener("keydown", (e) => { held.add(e.code); light([...held]); });
+    document.addEventListener("keyup", (e) => {
+      // macOS sends no keyup for keys released while ⌘ is down
+      if (e.key === "Meta") held.clear(); else held.delete(e.code);
+      held.size ? light([...held]) : rest();
+    });
+    window.addEventListener("blur", () => { held.clear(); rest(); });
+    rest();
+  }
+
+  /* ---------- The popup demo ----------
+     Works like the app: arrows, type to search, Return copies, ⌫ deletes, Esc
+     clears then closes, ⌘' toggles. Text copied on this page joins the list.
+     It plays by itself until the visitor uses it. Nothing here touches the real
+     clipboard: after Return, a paste into the note inserts the picked item. */
+  const popup = $("#popup");
+  if (!popup) return;
+  const list = $("#rows"), query = $("#query"), searchBox = query.parentElement, empty = $("#empty");
+  const note = $("#note"), status = $("#statusItem"), pasteBtn = $("#pasteBtn"), captionText = $("#captionText");
+  const segs = [...$("#seg").children];
+  const types = ["all", "text", "image"];
+  const PAGE = 8;
+  const hasMouse = matchMedia("(hover: hover)").matches;   // and so, most likely, a keyboard
+  const HINT = hasMouse ? "Arrows to move, type to search, Return to copy." : "Tap an item to copy it.";
+  let rows = [...list.children];
+  let visible = rows.slice();
+  let selected = 0, type = "all", clip = null, nextId = rows.length;
+
+  const say = (text) => { captionText.textContent = text; };
+  const isOpen = () => !popup.classList.contains("closed");
+
+  function render() {
+    const terms = query.value.toLowerCase().split(/\s+/).filter(Boolean);
+    visible = rows.filter((row) =>
+      (type === "all" || row.dataset.type === type) &&
+      terms.every((term) => row.textContent.toLowerCase().includes(term)));
+    selected = Math.max(0, Math.min(selected, visible.length - 1));
+    list.replaceChildren(...visible);
+    visible.forEach((row, i) => {
+      row.classList.toggle("sel", i === selected);
+      row.setAttribute("aria-selected", i === selected);
+      row.querySelector(".num").textContent = i < 10 ? String((i + 1) % 10) : "";
+    });
+    const current = visible[selected];
+    if (current) {
+      list.setAttribute("aria-activedescendant", current.id);
+      // scroll the list only, never the page
+      if (current.offsetTop < list.scrollTop) list.scrollTop = current.offsetTop;
+      else if (current.offsetTop + current.offsetHeight > list.scrollTop + list.clientHeight)
+        list.scrollTop = current.offsetTop + current.offsetHeight - list.clientHeight;
+    } else list.removeAttribute("aria-activedescendant");
+    empty.hidden = visible.length > 0;
+    empty.textContent = query.value ? `Nothing matches “${query.value}”.` : "Nothing copied yet.\nCopy some text on this page and it will show up here.";
+    $("#count").textContent = String(visible.length);
+    segs.forEach((b) => b.setAttribute("aria-pressed", b.dataset.type === type));
+  }
+  const move = (to) => { selected = to; render(); };
+  const setType = (t) => { type = t; selected = 0; render(); };
+
+  function setOpen(open) {
+    popup.classList.toggle("closed", !open);
+    status.setAttribute("aria-expanded", open);
+    if (open) { query.value = ""; selected = 0; render(); list.scrollTop = 0; }
+  }
+  function commit() {
+    const row = visible[selected];
+    if (!row) return;
+    clip = row;
+    setOpen(false);
+    pasteBtn.hidden = false;
+  }
+  function paste() {
+    const text = clip.querySelector(".txt");
+    note.append("\n", text ? text.textContent : clip.querySelector("svg").cloneNode(true));
+    note.scrollTop = note.scrollHeight;
+    if (rows.includes(clip)) rows = [clip, ...rows.filter((row) => row !== clip)];   // moves to the top, as in the app
+  }
+
+  /* --- used by the visitor --- */
+  function openByHand() {
+    takeOver();
+    setOpen(true);
+    pasteBtn.hidden = true;
+    say(HINT);
+    list.focus({ preventScroll: true });
+  }
+  function commitByHand() {
+    if (!visible.length) return;
+    commit();
+    say(hasMouse ? "Copied. Press ⌘V in the note, or" : "Copied.");
+    if (hasMouse) {
+      note.focus({ preventScroll: true });
+      getSelection().selectAllChildren(note);
+      getSelection().collapseToEnd();
+    }
+  }
+  function pasteByHand() {
+    paste();
+    pasteBtn.hidden = true;
+    say("Press ⌘' or the menu bar icon to reopen it.");
+    if (innerWidth <= 760) openByHand();     // no menu bar icon on small screens
+  }
+
+  popup.addEventListener("pointerdown", takeOver);
+  popup.addEventListener("focusin", takeOver);
+  note.addEventListener("pointerdown", takeOver);
+  note.addEventListener("focusin", takeOver);
+  list.addEventListener("click", (e) => {
+    const row = e.target.closest(".row");
+    if (!row) return;
+    selected = visible.indexOf(row);
+    render();
+    commitByHand();
+  });
+  segs.forEach((b) => b.addEventListener("click", () => setType(b.dataset.type)));
+  query.addEventListener("input", () => { selected = 0; render(); });
+  pasteBtn.addEventListener("click", pasteByHand);
+  status.addEventListener("click", () => {
+    const scrolled = scrollY > 200;
+    if (scrolled) scrollTo({ top: 0 });
+    if (scrolled || !isOpen()) openByHand(); else { takeOver(); setOpen(false); }
+  });
+
+  popup.addEventListener("keydown", (e) => {
+    const inSearch = e.target === query;
+    if (e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return;
+    const last = visible.length - 1;
+    let handled = true;
+    if (e.key === "ArrowDown") move(Math.min(selected + 1, last));
+    else if (e.key === "ArrowUp") move(Math.max(selected - 1, 0));
+    else if (e.key === "PageDown") move(Math.min(selected + PAGE, last));
+    else if (e.key === "PageUp") move(Math.max(selected - PAGE, 0));
+    else if (e.key === "Home") move(0);
+    else if (e.key === "End") move(last);
+    else if (e.key === "Enter") commitByHand();
+    else if (e.key === "Escape") {
+      if (query.value) { query.value = ""; render(); list.focus({ preventScroll: true }); }
+      else { setOpen(false); status.focus({ preventScroll: true }); say("Press ⌘' or the menu bar icon to reopen it."); }
+    }
+    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !(inSearch && query.value) && !e.metaKey && !e.altKey) {
+      const to = types.indexOf(type) + (e.key === "ArrowRight" ? 1 : -1);
+      if (types[to]) setType(types[to]);
+    }
+    else if (e.key === "Backspace" && e.metaKey && e.shiftKey) { rows = []; render(); }
+    else if (e.key === "Backspace" && (!inSearch || e.metaKey)) {
+      const row = visible[selected];
+      rows = rows.filter((r) => r !== row);
+      render();
+    }
+    else if (!inSearch && e.key.length === 1 && e.key !== " " && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      query.focus({ preventScroll: true });   // the character then lands in the field
+      handled = false;
+    }
+    else handled = false;
+    if (handled) e.preventDefault();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!e.metaKey || e.code !== "Quote" || e.shiftKey) return;
+    e.preventDefault();
+    if (isOpen() && popup.contains(document.activeElement)) { setOpen(false); status.focus({ preventScroll: true }); }
+    else { if (scrollY > 200) scrollTo({ top: 0 }); openByHand(); }
+  });
+
+  note.addEventListener("paste", (e) => {
+    e.preventDefault();
+    if (clip) { pasteByHand(); return; }
+    document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+  });
+  // Something newer is on the real clipboard: let ⌘V paste that instead.
+  window.addEventListener("blur", () => { if (!auto) clip = null; });
+  function record(text) {
+    text = text.trim();
+    if (!text) return;
+    takeOver();
+    clip = null;
+    pasteBtn.hidden = true;
+    rows = rows.filter((r) => r.querySelector(".txt")?.textContent !== text);
+    const row = document.createElement("li");
+    row.className = "row"; row.id = "clip-" + nextId++; row.dataset.type = "text";
+    row.setAttribute("role", "option");
+    row.innerHTML = '<div class="body"><span class="txt"></span><span class="src">This page</span></div><span class="num"></span>';
+    row.querySelector(".txt").textContent = text;
+    rows.unshift(row);
     selected = 0;
     render();
   }
+  document.addEventListener("copy", () => record(String(getSelection())));
+  document.addEventListener("pastiche:copied", (e) => record(e.detail));
 
-  function reset() {
-    queryEl.textContent = PLACEHOLDER;
-    search.classList.remove("focus");
-    rows.forEach((row) => row.classList.remove("pasted"));
-    filter("");
+  /* --- plays by itself --- */
+  let auto = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let token = 0;                                    // bumped to cancel the running loop
+  const initialNote = note.textContent;
+  const initialRows = rows.slice();
+
+  function resetDemo() {
+    searchBox.classList.remove("focus");
+    rows = initialRows.slice();
+    type = "all"; clip = null;
+    pasteBtn.hidden = true;
+    note.textContent = initialNote;
+    setOpen(true);
+  }
+  function takeOver() {
+    if (!auto) return;
+    auto = false;
+    token++;
+    resetDemo();
+    say(HINT);
   }
 
   async function play(mine) {
-    reset();
-    cap("");
-    if (!(await sleep(1400, mine))) return;
-
-    cap("<kbd>⌘</kbd><kbd>'</kbd> opens it");
-    if (!(await sleep(900, mine))) return;
-
-    for (let i = 0; i < 2; i++) {
-      cap("<kbd>↓</kbd> move down");
-      selected = Math.min(selected + 1, visible.length - 1);
-      render();
-      if (!(await sleep(850, mine))) return;
-    }
-
-    cap("<kbd>⇥</kbd> search");
-    search.classList.add("focus");
-    queryEl.textContent = "";
-    if (!(await sleep(700, mine))) return;
-
-    let typed = "";
-    for (const ch of QUERY) {
-      typed += ch;
-      queryEl.textContent = typed;
-      filter(typed);
-      cap("typing “" + typed + "”");
-      if (!(await sleep(320, mine))) return;
-    }
-    if (!(await sleep(900, mine))) return;
-
-    cap("<kbd>Return</kbd> pastes it");
-    if (visible[selected]) visible[selected].classList.add("pasted");
-    if (!(await sleep(1700, mine))) return;
+    const wait = (ms) => new Promise((resolve, reject) => setTimeout(() => (mine === token ? resolve() : reject()), ms));
+    resetDemo();
+    setOpen(false);
+    say("Click the popup to try it.");
+    await wait(1200);
+    say("⌘' opens it"); setOpen(true);
+    await wait(1300);
+    for (let i = 0; i < 3; i++) { say("↓ moves down"); move(selected + 1); await wait(750); }
+    say("↩ copies it"); await wait(900);
+    commit(); pasteBtn.hidden = true; await wait(700);
+    say("⌘V pastes it"); paste(); await wait(2000);
+    say("⌘' opens it again"); setOpen(true); await wait(1100);
+    searchBox.classList.add("focus");
+    for (const ch of "ssh") { query.value += ch; selected = 0; say("Typing searches"); render(); await wait(320); }
+    await wait(1000);
+    say("↩ copies it"); commit(); pasteBtn.hidden = true; searchBox.classList.remove("focus"); await wait(700);
+    say("⌘V pastes it"); paste(); await wait(2600);
   }
-
-  async function loop() {
+  async function start() {
     const mine = ++token;
-    while (mine === token) {
-      await play(mine);
-      if (mine !== token) return;
-    }
+    try { while (auto && mine === token) await play(mine); } catch (e) { /* cancelled */ }
   }
+  function stop() { if (auto) { token++; resetDemo(); } }
 
-  function start() { if (!document.hidden) loop(); }
-  function stop() { token++; reset(); cap(""); }
-
-  // Only animate while the mock is actually on screen and the tab is in front.
+  // Only play while the popup is on screen and the tab is in front.
   let onScreen = false;
   new IntersectionObserver((entries) => {
     onScreen = entries[0].isIntersecting;
-    onScreen ? start() : stop();
-  }, { threshold: 0.35 }).observe(mock);
+    if (auto) onScreen ? start() : stop();
+  }, { threshold: 0.35 }).observe($("#demo"));
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stop(); else if (onScreen) start();
+    if (document.hidden) stop(); else if (onScreen && auto) start();
   });
 })();
 

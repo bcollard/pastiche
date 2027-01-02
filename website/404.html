@@ -15,14 +15,17 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
+  <script>
+    try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
 </head>
 <body>
-  <main class="container" style="min-height:80vh;display:flex;align-items:center;justify-content:center;text-align:center">
-    <div>
-      <div class="eyebrow" style="justify-content:center"><span class="dot"></span> 404</div>
-      <h1 style="font-size:clamp(3rem,9vw,6rem);margin:8px 0 14px">Page not found.</h1>
-      
-      <p style="margin-top:26px"><a class="btn btn-primary" href="/">Back to Pastiche</a></p>
+  <main class="alert-page desktop">
+    <div class="window alert">
+      <img src="/assets/favicon.svg" alt="" width="64" height="64">
+      <h1>Page not found</h1>
+      <p>There is nothing at this address.</p>
+      <a class="btn btn-primary" href="/">Back to Pastiche</a>
     </div>
   </main>
 </body>

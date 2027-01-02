@@ -1,7 +1,7 @@
 # Pastiche website
 
 Static marketing site for the app. Hand-rolled HTML, CSS and one small script:
-no build step, no framework, no third-party requests. It follows the conventions
+no build step, no framework, no third-party requests except Google Analytics. It follows the conventions
 of the other sites (`claudestatus.runlocal.dev`, `headsmith`,
 `chrome-advanced-bookmarks`): one page, `privacy.html`, `robots.txt`,
 `sitemap.xml`, automatic dark mode.
@@ -12,10 +12,12 @@ website/
 ├── privacy.html      privacy policy (App Store Connect asks for a URL)
 ├── 404.html          uses root-absolute paths on purpose
 ├── styles.css        design tokens + everything else
-├── app.js            theme toggle, copy buttons, hero demo
+├── app.js            theme toggle, clock, feature tabs, Keyboard Viewer, hero popup demo
 ├── robots.txt  sitemap.xml
-├── assets/           favicon.svg, icon.png, apple-touch-icon.png, og-image.png
-└── scripts/make_og.swift   regenerates assets/og-image.png
+├── assets/           favicon.svg, icon.png, apple-touch-icon.png, og-image.png, wallpaper-{light,dark}.svg
+└── scripts/
+    ├── make_og.swift         regenerates assets/og-image.png
+    └── make_wallpaper.py     regenerates the two wallpapers
 ```
 
 ## Preview
@@ -108,13 +110,15 @@ On the other hosting route, GitHub Pages, the page links are relative, so the si
 also works from `https://<user>.github.io/<repo>/`. Only `404.html` needs a domain
 root.
 
+## Analytics
+
+The site loads Google Analytics (`gtag.js`), and `privacy.html` says so. The app itself
+has no networking code. If the tracking changes, update `privacy.html` with it.
+
 ## Deliberately left out
 
-- **Analytics.** The `claudestatus` page loads Google Analytics. This one does
-  not: the app's pitch is that nothing leaves your Mac, and `privacy.html` says
-  the site sets no cookies and loads no third-party scripts. Adding tracking would
-  make that page untrue, so update it if you ever do.
-- **Screenshots.** The hero is an HTML illustration of the real popup, driven by
-  `app.js`, rather than a screenshot. It follows light and dark mode and contains
-  no real clipboard data. Swap in real captures if you prefer; do not use a capture
-  of a real history.
+- **Screenshots.** The page is laid out as a macOS desktop, like `claudestatus`. The
+  popup in the hero is a working HTML copy driven by `app.js`, not a screenshot: it
+  follows light and dark mode and contains no real clipboard data. It never reads or
+  writes the visitor's clipboard, except through the *Copy* buttons. If the app's popup changes, update
+  the markup in `index.html` to match.

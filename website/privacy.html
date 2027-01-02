@@ -26,16 +26,19 @@
 <body>
 <nav class="nav" aria-label="Main">
   <a class="brand" href="./" aria-label="Pastiche, home">
-    <img src="assets/icon.png" alt="" width="30" height="30"><strong>Pastiche</strong>
+    <img src="assets/favicon.svg" alt="" width="22" height="22"><strong>Pastiche</strong>
   </a>
-  <div class="nav-links">
+  <div class="nav-right">
     <a href="./#install">Install</a>
-    <a href="https://github.com/bcollard/pastiche">GitHub</a>
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button>
+    <a class="nav-github" href="https://github.com/bcollard/pastiche">GitHub</a>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+    <span class="clock" id="clock" aria-hidden="true"></span>
   </div>
 </nav>
 
-<main class="container">
+<main class="article">
+  <div class="window">
+  <div class="titlebar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><span>Privacy</span></div>
   <article class="prose">
     <h1>Privacy</h1>
     <p class="meta">Last updated 27 October 2026</p>
@@ -79,14 +82,13 @@
     <h2>Contact</h2>
     <p><a href="https://github.com/bcollard/pastiche/issues">Open an issue</a>. The source is public, so you can check every statement above against the code.</p>
   </article>
+  </div>
 </main>
 
 <footer class="footer">
-  <div class="container">
-    <div class="footer-grid">
+  <div class="container footer-grid">
       <div>© 2026 Baptiste Collard · <a href="https://opensource.org/licenses/MIT">MIT licensed</a></div>
       <nav aria-label="Footer"><a href="./">Home</a><a href="https://github.com/bcollard/pastiche">Source</a></nav>
-    </div>
   </div>
 </footer>
 <script src="app.js" defer></script>

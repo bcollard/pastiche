@@ -16,8 +16,8 @@
   <meta name="description" content="Pastiche is an open-source clipboard manager for macOS. Text and images, inline search, keyboard-first. Nothing leaves your Mac.">
   <link rel="canonical" href="https://pastiche.runlocal.dev/">
 
-  <meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111017" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#c3cdfb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c1e" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
   <meta name="application-name" content="Pastiche">
   <meta name="author" content="Baptiste Collard">
@@ -67,92 +67,130 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
+<!-- The two demo pictures in the clipboard history, drawn once and reused. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="shot" viewBox="0 0 320 200"><path fill="#eceefe" d="M0 0h320v200H0z"/><rect x="14" y="14" width="66" height="172" rx="5" fill="#6478ee"/><g fill="#fff"><path opacity=".35" d="M21 23h52v8H21zM21 53h52v8H21zM21 68h52v8H21zM21 83h52v8H21z"/><path d="M21 38h52v8H21z"/><rect x="88" y="14" width="218" height="30" rx="5"/><rect x="88" y="53" width="67" height="62" rx="5"/><rect x="163" y="53" width="67" height="62" rx="5"/><rect x="238" y="53" width="68" height="62" rx="5"/><rect x="88" y="124" width="218" height="62" rx="5"/></g><path fill="#ff9a6c" d="M94 60h55v14H94z"/><path fill="#6478ee" d="M169 60h55v14h-55z"/><path fill="#3ccfae" d="M244 60h56v14h-56z"/><path fill="#4b4b57" d="M95 23h90v5H95zM94 84h42v4H94zM169 84h42v4h-42zM244 84h42v4h-42zM95 132h52v5H95z"/><path fill="#cfd0da" d="M95 33h60v4H95zM94 95h52v4H94zM169 95h52v4h-52zM244 95h52v4h-52zM95 145h196v4H95zM95 155h176v4H95zM95 165h186v4H95zM95 175h120v4H95z"/></symbol>
+  <symbol id="chart" viewBox="0 0 320 200"><path fill="#fff" d="M0 0h320v200H0z"/><path fill="#4b4b57" d="M24 20h80v7H24z"/><path stroke="#e3e4ec" d="M24 50h272M24 85h272M24 120h272M24 155h272"/><path fill="#6478ee" d="M36 110h26v62H36zM80 92h26v80H80zM124 100h26v72h-26zM168 72h26v100h-26z"/><path fill="#ff9a6c" d="M212 58h26v114h-26zM256 40h26v132h-26z"/><path stroke="#9a9ba8" stroke-width="2" d="M24 172h272"/></symbol>
+</svg>
+
 <nav class="nav" aria-label="Main">
-  <a class="brand" href="./" aria-label="Pastiche, home">
-    <img src="assets/icon.png" alt="" width="30" height="30">
+  <a class="brand" href="#top" aria-label="Pastiche, home">
+    <img src="assets/favicon.svg" alt="" width="22" height="22">
     <strong>Pastiche</strong>
   </a>
-  <div class="nav-links">
-    <a class="hide-sm" href="#features">Features</a>
-    <a class="hide-sm" href="#keyboard">Keyboard</a>
-    <a class="hide-sm" href="#privacy">Privacy</a>
+  <div class="nav-right">
+    <a href="#features">Features</a>
+    <a href="#keyboard">Keyboard</a>
+    <a href="#privacy">Privacy</a>
     <a href="#install">Install</a>
-    <a class="hide-sm" href="#faq">FAQ</a>
-    <a href="https://github.com/bcollard/pastiche">GitHub</a>
-    <a class="nav-version hide-sm" data-release href="https://github.com/bcollard/pastiche/releases/latest" title="Latest release">v1.1.0</a>
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button>
+    <a href="#faq">FAQ</a>
+    <a class="nav-github" href="https://github.com/bcollard/pastiche">GitHub</a>
+    <a class="nav-version" data-release href="https://github.com/bcollard/pastiche/releases/latest" title="Latest release">v1.3.0</a>
+    <button class="status-item" id="statusItem" type="button" aria-expanded="true" aria-controls="popup" aria-label="Clipboard history demo" title="Show or hide the popup (⌘')"><svg class="clip" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3H3.5v11h9V3h-2M5.5 1.8h5v2.7h-5zM6 7.5h4M6 10.5h3"/></svg></button>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+    <span class="clock" id="clock" aria-hidden="true"></span>
   </div>
 </nav>
 
 <main id="main">
 
-<!-- ================= Hero ================= -->
-<header class="hero">
-  <div class="container hero-grid">
-    <div>
-      <div class="eyebrow"><span class="dot"></span> Open source · Native Swift · macOS 14+</div>
-      <h1>Everything you’ve copied, <em>one shortcut</em> away.</h1>
-      <p class="lede">Pastiche is a clipboard manager for macOS. Press <kbd>⌘</kbd> <kbd>'</kbd> to open your history, pick an item with the arrow keys, press <kbd>Return</kbd> to paste it.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="#install">Get Pastiche</a>
-        <a class="btn btn-ghost" href="https://github.com/bcollard/pastiche">View the source</a>
-      </div>
-      <ul class="facts">
-        <li>MIT licensed</li>
-        <li>2,200 lines of Swift</li>
-        <li>1.2&nbsp;MB app</li>
-      </ul>
+<!-- ================= Desktop ================= -->
+<header class="hero desktop" id="top">
+  <div class="hero-copy">
+    <h1>Everything you’ve copied, one shortcut away.</h1>
+    <p class="lede">Pastiche is a clipboard manager for macOS. Press <kbd>⌘</kbd> <kbd>'</kbd> to open your history, pick an item with the arrow keys, press <kbd>Return</kbd>, then <kbd>⌘V</kbd>.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#install">Install with Homebrew</a>
+      <a class="btn btn-ghost" href="https://github.com/bcollard/pastiche">View the source</a>
     </div>
+    <p class="hero-note">Free and open source, for macOS 14 and later. A 0.7&nbsp;MB download that never connects to the internet.</p>
+  </div>
 
-    <div class="stage">
-      <!-- An illustration of the real popup, built in HTML so it follows light/dark. -->
-      <div class="mock" id="mock" aria-hidden="true">
-        <div class="mock-head">
-          <strong>Clipboard</strong><span class="mock-count" id="mockCount">6</span>
-          <div class="mock-seg"><span class="on">All</span><span>Text</span><span>Images</span></div>
+  <!-- A working HTML copy of the popup and a note to paste into. app.js plays a
+       short demo on it until the visitor clicks or focuses it. -->
+  <div class="demo" id="demo">
+    <section class="popup" id="popup" aria-label="Demo of the Pastiche popup">
+      <div class="popup-head">
+        <strong>Clipboard</strong><span class="count" id="count">7</span>
+        <div class="seg" id="seg" role="group" aria-label="Filter by type">
+          <button type="button" data-type="all" aria-pressed="true">All</button><button type="button" data-type="text" aria-pressed="false">Text</button><button type="button" data-type="image" aria-pressed="false">Images</button>
         </div>
-        <div class="mock-search" id="mockSearch"><span>⌕</span><span id="mockQuery">Search (⇥)</span><span class="caret"></span></div>
-        <ul class="mock-list" id="mockList">
-          <li class="mock-row sel" data-q="developer.apple.com nspasteboard safari">
-            <div class="body"><span class="txt link">https://developer.apple.com/documentation/appkit/nspasteboard</span><span class="src">Safari</span></div><span class="num">1</span></li>
-          <li class="mock-row" data-q="func poll guard change last return xcode">
-            <div class="body"><span class="txt code">func poll() {
-  guard change != last else { return }
-}</span><span class="src">Xcode</span></div><span class="num">2</span></li>
-          <li class="mock-row image" data-q="image 1440 900 figma">
-            <div class="body"><div class="mock-img"><i></i><i></i><i></i><i></i></div><span class="src">1440 × 900 · Figma</span></div><span class="num">3</span></li>
-          <li class="mock-row" data-q="ship the changelog before friday notes">
-            <div class="body"><span class="txt">Ship the changelog before Friday</span><span class="src">Notes</span></div><span class="num">4</span></li>
-          <li class="mock-row" data-q="ssh -L 5432 db.internal bastion iterm2">
-            <div class="body"><span class="txt code">ssh -L 5432:db.internal:5432 bastion</span><span class="src">iTerm2</span></div><span class="num">5</span></li>
-          <li class="mock-row" data-q="#5b6cf0 figma color">
-            <div class="body"><span class="txt code">#5b6cf0</span><span class="src">Figma</span></div><span class="num">6</span></li>
-        </ul>
-        <div class="mock-foot"><span><b>↑↓</b>Navigate</span><span><b>←→</b>Type</span><span><b>⇥</b>Search</span><span><b>⌫</b>Delete</span><span><b>↩</b>Paste</span></div>
       </div>
-      <div class="keycap-line" id="keycap" aria-hidden="true"></div>
-      <p class="sr-only">The Pastiche popup: a searchable list of recent clipboard entries, text and images, navigated with the arrow keys.</p>
-    </div>
+      <label class="popup-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><input id="query" type="text" placeholder="Search (⇥)" aria-label="Search the demo history" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <ul class="rows" id="rows" role="listbox" tabindex="0" aria-label="Demo clipboard history" aria-activedescendant="clip-0">
+      <li class="row sel" id="clip-0" role="option" aria-selected="true" data-type="text"><div class="body"><span class="txt link">https://developer.apple.com/documentation/appkit/nspasteboard</span><span class="src">Safari</span></div><span class="num">1</span></li>
+      <li class="row" id="clip-1" role="option" aria-selected="false" data-type="text"><div class="body"><span class="txt">func poll() {
+    guard change != last else { return }
+    record(pasteboard)
+}</span><span class="src">Xcode</span></div><span class="num">2</span></li>
+      <li class="row" id="clip-2" role="option" aria-selected="false" data-type="image"><div class="body"><svg class="shot-img" viewBox="0 0 320 200" aria-hidden="true"><use href="#shot"/></svg><span class="src">1440 × 900 · Preview</span></div><span class="num">3</span></li>
+      <li class="row" id="clip-3" role="option" aria-selected="false" data-type="text"><div class="body"><span class="txt">Ship the changelog before Friday. Ask Sam to review the release notes.</span><span class="src">Notes</span></div><span class="num">4</span></li>
+      <li class="row" id="clip-4" role="option" aria-selected="false" data-type="text"><div class="body"><span class="txt">ssh -L 5432:db.internal:5432 bastion.example.com</span><span class="src">Terminal</span></div><span class="num">5</span></li>
+      <li class="row" id="clip-5" role="option" aria-selected="false" data-type="image"><div class="body"><svg class="shot-img" viewBox="0 0 320 200" aria-hidden="true"><use href="#chart"/></svg><span class="src">960 × 600 · Numbers</span></div><span class="num">6</span></li>
+      <li class="row" id="clip-6" role="option" aria-selected="false" data-type="text"><div class="body"><span class="txt">#5b6cf0</span><span class="src">Figma</span></div><span class="num">7</span></li>
+      </ul>
+      <p class="empty" id="empty" hidden></p>
+      <div class="popup-foot" aria-hidden="true"><span><b>↑↓</b>Navigate</span><span><b>←→</b>Type</span><span><b>⇥</b>Search</span><span><b>⌫</b>Delete</span><span><b>↩</b>Copy</span></div>
+    </section>
+
+    <section class="window note" aria-label="Demo note">
+      <div class="titlebar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><span>Untitled note</span></div>
+      <div class="note-body" id="note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note to paste into" spellcheck="false">Release day:</div>
+    </section>
+
+    <p class="caption" id="caption" aria-live="off"><span id="captionText">Click the popup to try it.</span><button type="button" id="pasteBtn" hidden>Paste</button></p>
   </div>
 </header>
 
 <!-- ================= Features ================= -->
-<section class="section section-alt" id="features">
+<section class="section" id="features">
   <div class="container">
-    <div class="section-head"><h2>Features</h2></div>
-    <div class="cards">
-      <article class="card"><div class="glyph">⌘</div><h3>Shortcut</h3>
-        <p><kbd>⌘</kbd><kbd>'</kbd> opens the popup. Change it in Settings.</p></article>
-      <article class="card"><div class="glyph">↕</div><h3>Keyboard</h3>
-        <p>Arrows move, <kbd>Return</kbd> pastes, <kbd>⌘1</kbd>–<kbd>⌘0</kbd> jump to a row.</p></article>
-      <article class="card"><div class="glyph">▣</div><h3>Text and images</h3>
-        <p>Images show as large previews. Filter by type with <kbd>←</kbd><kbd>→</kbd>.</p></article>
-      <article class="card"><div class="glyph">⌕</div><h3>Search</h3>
-        <p>Start typing to filter. Every word must match.</p></article>
-      <article class="card"><div class="glyph">↩</div><h3>Paste</h3>
-        <p>Returns focus to your app with the item on the clipboard. Optional auto-paste presses <kbd>⌘V</kbd> for you.</p></article>
-      <article class="card"><div class="glyph">✕</div><h3>History</h3>
-        <p>Saved to disk, 500 items by default. Delete an entry with <kbd>⌫</kbd>.</p></article>
+    <h2>What it does</h2>
+    <p class="section-lede">It keeps the text and images you copy, and gives them back from the keyboard. That is the whole feature set.</p>
+    <div class="window settings">
+      <div class="sidebar">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="tabs" role="tablist" aria-label="Features" aria-orientation="vertical">
+          <button type="button" role="tab" id="tab-open" aria-controls="pane-open" aria-selected="true"><svg class="ico" style="--c:#4f5fe8" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5h5v5h-5zM5.5 5.5H4A1.75 1.75 0 1 1 5.5 4zM10.5 5.5V4A1.75 1.75 0 1 1 12 5.5zM10.5 10.5H12A1.75 1.75 0 1 1 10.5 12zM5.5 10.5V12A1.75 1.75 0 1 1 4 10.5z"/></svg>Shortcut</button>
+          <button type="button" role="tab" id="tab-images" aria-controls="pane-images" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#d9603a" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2.5 11.5 6 8l2.5 2.5L11 8l2.5 2.5"/></svg>Text and images</button>
+          <button type="button" role="tab" id="tab-search" aria-controls="pane-search" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#5b5f6d" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4"/><path d="m10 10 3.5 3.5"/></svg>Search</button>
+          <button type="button" role="tab" id="tab-paste" aria-controls="pane-paste" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#2c8a4b" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3.5v4a2 2 0 0 1-2 2H3M6 6.5l-3 3 3 3"/></svg>Copy or paste</button>
+          <button type="button" role="tab" id="tab-history" aria-controls="pane-history" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#1f7f9c" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2.2 1.3"/></svg>History</button>
+          <button type="button" role="tab" id="tab-ignored" aria-controls="pane-ignored" aria-selected="false" tabindex="-1"><svg class="ico" style="--c:#c2334d" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m4.2 4.2 7.6 7.6"/></svg>Ignored apps</button>
+        </div>
+      </div>
+      <div class="panes">
+        <article class="pane on" id="pane-open" role="tabpanel" aria-labelledby="tab-open">
+          <h3>Opens over the app you are in</h3>
+          <p><kbd>⌘</kbd> <kbd>'</kbd> shows the popup on the screen your pointer is on. Press it again, or click elsewhere, and it closes. Pastiche lives in the menu bar and has no Dock icon.</p>
+          <ul class="group"><li><span>Open clipboard</span><span><kbd>⌘'</kbd></span></li><li><span>Paste with</span><span>Return (↩)</span></li><li><span>Delete entry with</span><span>Backspace (⌫)</span><small>Backspace deletes only when the caret is outside the search field; ⌘⌫ always works.</small></li></ul>
+        </article>
+        <article class="pane" id="pane-images" role="tabpanel" aria-labelledby="tab-images">
+          <h3>Images are shown, not named</h3>
+          <p>Screenshots and copied pictures appear as large previews next to your text. Filter with <kbd>←</kbd> <kbd>→</kbd>: All, Text or Images. The filter stays where you left it.</p>
+          <div class="shots"><figure><svg class="shot-img" viewBox="0 0 320 200" aria-hidden="true"><use href="#shot"/></svg><figcaption>1440 × 900 · Preview</figcaption></figure><figure><svg class="shot-img" viewBox="0 0 320 200" aria-hidden="true"><use href="#chart"/></svg><figcaption>960 × 600 · Numbers</figcaption></figure></div>
+        </article>
+        <article class="pane" id="pane-search" role="tabpanel" aria-labelledby="tab-search">
+          <h3>Start typing to search</h3>
+          <p>No need to click the field first. Every word has to match, in any order, and the search stays inside the active type filter.</p>
+          <div class="search-demo"><p>db ssh</p><ul class="group"><li><span><mark>ssh</mark> -L 5432:<mark>db</mark>.internal:5432 bastion</span><span>Terminal</span></li><li><span><mark>ssh</mark> deploy@<mark>db</mark>-02 uptime</span><span>Terminal</span></li></ul></div>
+        </article>
+        <article class="pane" id="pane-paste" role="tabpanel" aria-labelledby="tab-paste">
+          <h3>Copies by default, pastes if you ask</h3>
+          <p>Return puts the item on the clipboard and you press <kbd>⌘V</kbd> yourself, which needs no permission. Turn on auto-paste and Pastiche presses it for you.</p>
+          <ul class="group"><li><span>Paste into the active app automatically</span><span><span class="switch" role="img" aria-label="Off"></span></span><small>Off by default. Needs the Accessibility permission when on.</small></li><li><span>Paste images into terminals with ⌃V</span><span><span class="switch on" role="img" aria-label="On"></span></span><small>For command-line tools that read images on ⌃V. Applies with auto-paste on.</small></li></ul>
+        </article>
+        <article class="pane" id="pane-history" role="tabpanel" aria-labelledby="tab-history">
+          <h3>Still there after a restart</h3>
+          <p>History is saved to disk and survives quitting and rebooting. Delete one entry with <kbd>⌫</kbd>, or everything with <kbd>⌘</kbd><kbd>⇧</kbd><kbd>⌫</kbd>.</p>
+          <ul class="group"><li><span>Keep at most</span><span>500 items</span><small>Any number from 10 to 10,000.</small></li><li><span>Move pasted item to the top</span><span><span class="switch on" role="img" aria-label="On"></span></span></li><li><span>Open at login</span><span><span class="switch" role="img" aria-label="Off"></span></span></li></ul>
+        </article>
+        <article class="pane" id="pane-ignored" role="tabpanel" aria-labelledby="tab-ignored">
+          <h3>Some copies are never recorded</h3>
+          <p>1Password and other apps mark secrets as concealed, and Pastiche skips those. Copies made in an ignored app are dropped too.</p>
+          <ul class="group"><li><span>Ignore items marked as concealed</span><span><span class="switch on" role="img" aria-label="On"></span></span></li><li><span>Ignore transient and auto-generated items</span><span><span class="switch on" role="img" aria-label="On"></span></span></li><li><span>Never record copies from</span><span>Keychain Access, 1Password, Bitwarden</span><small>Pre-filled. Add any other app in Settings.</small></li></ul>
+        </article>
+      </div>
     </div>
   </div>
 </section>
@@ -160,101 +198,102 @@
 <!-- ================= Keyboard ================= -->
 <section class="section" id="keyboard">
   <div class="container">
-    <div class="section-head"><h2>Keyboard</h2></div>
-    <div class="keys">
-      <div>
-        <div class="key-row"><span>Open or close the popup</span><span class="combo"><kbd>⌘</kbd><kbd>'</kbd></span></div>
-        <div class="key-row"><span>Move through the list</span><span class="combo"><kbd>↑</kbd><kbd>↓</kbd></span></div>
-        <div class="key-row"><span>Switch All / Text / Images</span><span class="combo"><kbd>←</kbd><kbd>→</kbd></span></div>
-        <div class="key-row"><span>Paste the selected item</span><span class="combo"><kbd>Return</kbd></span></div>
-        <div class="key-row"><span>Paste the numbered row</span><span class="combo"><kbd>⌘1</kbd> … <kbd>⌘0</kbd></span></div>
-      </div>
-      <div>
-        <div class="key-row"><span>Search</span><span class="combo"><kbd>Tab</kbd></span></div>
-        <div class="key-row"><span>Clear the search, then close</span><span class="combo"><kbd>Esc</kbd></span></div>
-        <div class="key-row"><span>Delete the selected item</span><span class="combo"><kbd>⌫</kbd></span></div>
-        <div class="key-row"><span>Clear the history</span><span class="combo"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>⌫</kbd></span></div>
-        <div class="key-row"><span>Jump eight rows, or to an end</span><span class="combo"><kbd>PgUp</kbd><kbd>PgDn</kbd><kbd>Home</kbd><kbd>End</kbd></span></div>
-      </div>
+    <h2>No mouse needed</h2>
+    <p class="section-lede">Point at a shortcut to see its keys. The open, paste and delete keys can be changed in Settings.</p>
+    <div class="window viewer" aria-hidden="true">
+      <div class="titlebar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><span>Keyboard Viewer</span></div>
+      <div class="board" id="board"></div>
     </div>
-    <p class="note">Paste and delete keys are configurable. <kbd>⌫</kbd> deletes only outside the search field; <kbd>⌘</kbd><kbd>⌫</kbd> works everywhere.</p>
+    <ul class="keys" id="keys">
+      <li data-keys="MetaLeft Quote"><span>Open or close the popup</span><span class="combo"><kbd>⌘</kbd> <kbd>'</kbd></span></li>
+      <li data-keys="ArrowUp ArrowDown"><span>Move through the list</span><span class="combo"><kbd>↑</kbd> <kbd>↓</kbd></span></li>
+      <li data-keys="ArrowLeft ArrowRight"><span>Switch All, Text, Images</span><span class="combo"><kbd>←</kbd> <kbd>→</kbd></span></li>
+      <li data-keys="Enter"><span>Copy or paste the selected item</span><span class="combo"><kbd>Return</kbd></span></li>
+      <li data-keys="MetaLeft Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0"><span>Use the numbered row</span><span class="combo"><kbd>⌘1</kbd> … <kbd>⌘0</kbd></span></li>
+      <li data-keys="Tab"><span>Search</span><span class="combo"><kbd>Tab</kbd></span></li>
+      <li data-keys="Escape"><span>Clear the search, then close</span><span class="combo"><kbd>Esc</kbd></span></li>
+      <li data-keys="Backspace"><span>Delete the selected item</span><span class="combo"><kbd>⌫</kbd></span></li>
+      <li data-keys="MetaLeft ShiftLeft Backspace"><span>Clear the history</span><span class="combo"><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>⌫</kbd></span></li>
+      <li data-keys="Fn ArrowUp ArrowDown ArrowLeft ArrowRight"><span>Jump eight rows, or to an end</span><span class="combo"><kbd>PgUp</kbd> <kbd>PgDn</kbd> <kbd>Home</kbd> <kbd>End</kbd></span></li>
+    </ul>
   </div>
 </section>
 
 <!-- ================= Privacy ================= -->
-<section class="section section-alt" id="privacy">
-  <div class="container split">
-    <div class="section-head" style="margin-bottom:0"><h2>Privacy</h2></div>
-    <div>
-      <ul class="list">
-        <li><span><strong>Local only.</strong> The source has no networking code. This finds nothing:<code class="block">grep -rnE "URLSession|NWConnection" Sources</code></span></li>
-        <li><span><strong>Secrets skipped.</strong> Items an app marks as concealed, transient or auto-generated are not recorded.</span></li>
-        <li><span><strong>Ignored apps.</strong> Copies from listed apps are dropped. 1Password, Bitwarden and Keychain Access are pre-filled.</span></li>
-        <li><span><strong>Not encrypted.</strong> History is plain JSON and PNG files in <code>~/Library/Application Support/Pastiche</code>.</span></li>
-        <li><span><strong>No permissions by default.</strong> Accessibility is requested only if you turn on auto-paste, to send <kbd>⌘V</kbd>.</span></li>
-      </ul>
-      <p class="note" style="margin-top:20px"><a href="privacy.html">Full privacy policy</a></p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= Source ================= -->
-<section class="section" id="verify">
-  <div class="container split">
-    <div class="section-head" style="margin-bottom:0"><h2>Source</h2>
-      <p>13 Swift files, about 2,200 lines, no third-party dependencies. Only Apple frameworks are linked:</p></div>
-    <div>
-      <div class="codeblock">
-        <button class="copy" type="button" data-copy="otool -L /Applications/Pastiche.app/Contents/MacOS/*">Copy</button>
-<pre><code>otool -L /Applications/Pastiche.app/Contents/MacOS/*</code></pre>
+<section class="section" id="privacy">
+  <div class="container">
+    <h2>It stays on your Mac</h2>
+    <p class="section-lede">One folder holds everything Pastiche records. There is no account, no sync and no networking code. <a href="privacy.html">Full privacy policy</a></p>
+    <div class="proof">
+      <div class="window finder">
+        <div class="titlebar"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><span>Pastiche</span></div>
+        <ul>
+          <li class="finder-head"><span>Name</span><span>Kind</span></li>
+          <li><span><svg class="file" viewBox="0 0 16 16" aria-hidden="true"><path fill="#fff" stroke="#9a9ba8" d="M3.5 1.5h6l3 3v10h-9z"/><path stroke="#6478ee" d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>history.json</span><span>Text entries, plain JSON</span></li>
+          <li><span><svg class="file" viewBox="0 0 16 16" aria-hidden="true"><path fill="#57a8f5" d="M1 3.5a1 1 0 0 1 1-1h4l1.5 1.7H14a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1z"/></svg>images</span><span>Folder of PNG files</span></li>
+        </ul>
+        <p class="pathbar">~ › Library › Application Support › Pastiche</p>
       </div>
-      <div class="callout" style="margin-top:18px">
-        <strong>Coming from Copy ’Em?</strong> <code>Tools/import_copyem.py</code> imports your newest entries. It reads the Copy ’Em store read-only.
+      <div class="window terminal">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button class="copy" type="button" data-copy="grep -rnE &quot;URLSession|NWConnection&quot; Sources">Copy</button>
+<pre><code><span class="c"># in a clone of the repository: no networking code</span>
+<span class="prompt">$</span> grep -rnE "URLSession|NWConnection" Sources
+<span class="prompt">$</span> <span class="cursor"></span></code></pre>
       </div>
     </div>
+    <dl class="facts">
+      <div><dt>Not encrypted</dt><dd>The files are readable by anything that can read your home folder. Keep secrets out with the ignored apps list.</dd></div>
+      <div><dt>No permissions by default</dt><dd>Accessibility is requested only if you turn on auto-paste, to send <kbd>⌘V</kbd>.</dd></div>
+      <div><dt>Short enough to read</dt><dd>13 Swift files, about 2,300 lines, no third-party dependencies. MIT licensed.</dd></div>
+    </dl>
   </div>
 </section>
 
 <!-- ================= Install ================= -->
-<section class="section section-alt" id="install">
-  <div class="container split">
-    <div class="section-head" style="margin-bottom:0"><h2>Install</h2>
-      <p>Requires macOS 14 or later. Releases are signed, notarized and universal.</p></div>
-    <div>
-      <p class="method">Homebrew</p>
-      <div class="codeblock">
-        <button class="copy" type="button" data-copy="brew tap bcollard/pastiche&#10;brew trust --tap bcollard/pastiche&#10;brew install --cask pastiche">Copy</button>
-<pre><code>brew tap bcollard/pastiche
-brew trust --tap bcollard/pastiche
-brew install --cask pastiche</code></pre>
+<section class="section desktop" id="install">
+  <div class="container">
+    <h2>Install with Homebrew</h2>
+    <div class="install-grid">
+      <div class="terminals">
+        <div class="window terminal big">
+          <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <button class="copy" type="button" data-copy="brew tap bcollard/pastiche&#10;brew trust --tap bcollard/pastiche&#10;brew install --cask pastiche">Copy</button>
+<pre><code><span class="prompt">$</span> brew tap bcollard/pastiche
+<span class="prompt">$</span> brew trust --tap bcollard/pastiche
+<span class="prompt">$</span> brew install --cask pastiche</code></pre>
+        </div>
+        <div class="window terminal">
+          <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <button class="copy" type="button" data-copy="git clone https://github.com/bcollard/pastiche.git&#10;cd pastiche &amp;&amp; make install">Copy</button>
+<pre><code><span class="c"># or build it yourself, with the Xcode command-line tools</span>
+<span class="prompt">$</span> git clone https://github.com/bcollard/pastiche.git
+<span class="prompt">$</span> cd pastiche &amp;&amp; make install</code></pre>
+        </div>
       </div>
-      <p class="note">Update with <code>brew upgrade --cask pastiche</code>. Homebrew 6 and later asks you to trust third-party taps.</p>
-
-      <p class="method">Download</p>
-      <p class="note" style="margin-top:0">Get the zip from the <a href="https://github.com/bcollard/pastiche/releases">releases page</a> and move Pastiche.app to Applications.</p>
-
-      <p class="method">From source</p>
-      <div class="codeblock">
-        <button class="copy" type="button" data-copy="git clone https://github.com/bcollard/pastiche.git&#10;cd pastiche &amp;&amp; make install">Copy</button>
-<pre><code>git clone https://github.com/bcollard/pastiche.git
-cd pastiche &amp;&amp; make install</code></pre>
-      </div>
-      <p class="note">Needs the Xcode command-line tools. A local build targets your Mac's architecture.</p>
-
-      <ol class="steps" style="margin-top:30px">
-        <li><span>Find the clipboard icon in the menu bar. There is no Dock icon.</span></li>
-        <li><span>Copy something, then press <kbd>⌘</kbd> <kbd>'</kbd>.</span></li>
-        <li><span>Pick an item, then press <kbd>⌘V</kbd>. To have Pastiche paste for you, turn on auto-paste in Settings and grant Accessibility.</span></li>
-      </ol>
+      <aside class="sticky">
+        <p><strong>Or download</strong> the zip from the <a href="https://github.com/bcollard/pastiche/releases">releases page</a> and move Pastiche.app to Applications.</p>
+        <p>Signed, notarized, and universal: Apple silicon and Intel. Needs macOS 14 or later.</p>
+        <p><strong>Then:</strong></p>
+        <ol>
+          <li>Find the clipboard icon in the menu bar.</li>
+          <li>Copy something, then press <kbd>⌘</kbd> <kbd>'</kbd>.</li>
+          <li>Pick an item, press <kbd>Return</kbd>, then <kbd>⌘V</kbd>.</li>
+        </ol>
+        <p>Update with <code>brew upgrade --cask pastiche</code>. Homebrew 6 and later asks you to trust third-party taps.</p>
+      </aside>
     </div>
   </div>
 </section>
 
 <!-- ================= FAQ ================= -->
 <section class="section" id="faq">
-  <div class="container">
-    <div class="section-head"><h2>FAQ</h2></div>
-    <div class="faq">
+  <div class="container split">
+    <header>
+      <h2>Common questions</h2>
+      <p>Something else? <a href="https://github.com/bcollard/pastiche/issues">Open an issue</a>.</p>
+    </header>
+    <div class="faq-list">
       <details><summary>Why would it ask for Accessibility?</summary>
         <p>Only if you enable auto-paste, to press <kbd>⌘V</kbd> in the app you came from. Without it, Pastiche copies the item and you paste it yourself.</p></details>
       <details><summary>Does it record passwords?</summary>
@@ -269,6 +308,8 @@ cd pastiche &amp;&amp; make install</code></pre>
         <p>No.</p></details>
       <details><summary>Does it run on Intel Macs?</summary>
         <p>Releases are universal. A local build targets the Mac it was built on.</p></details>
+      <details><summary>Can I import from Copy ’Em?</summary>
+        <p>Yes. <code>Tools/import_copyem.py</code> in the repository imports your newest entries. It reads the Copy ’Em store read-only.</p></details>
     </div>
   </div>
 </section>
@@ -276,18 +317,18 @@ cd pastiche &amp;&amp; make install</code></pre>
 </main>
 
 <footer class="footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div><strong style="color:var(--text);font-family:var(--serif);font-size:1.1rem">Pastiche</strong><br>
-        © 2026 Baptiste Collard · <a href="https://opensource.org/licenses/MIT">MIT licensed</a></div>
-      <nav aria-label="Footer">
-        <a href="https://github.com/bcollard/pastiche">Source</a>
-        <a href="https://github.com/bcollard/pastiche/issues">Issues</a>
-        <a href="https://github.com/bcollard/pastiche/releases">Releases</a>
-        <a href="privacy.html">Privacy</a>
-      </nav>
+  <div class="container footer-grid">
+    <div>
+      <div class="brand"><img src="assets/favicon.svg" alt="" width="22" height="22"><strong>Pastiche</strong></div>
+      <p>© 2026 Baptiste Collard · <a href="https://opensource.org/licenses/MIT">MIT licensed</a></p>
     </div>
-    <p class="legal">Not affiliated with Apple Inc. or the makers of Copy ’Em. macOS is a trademark of Apple Inc.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/bcollard/pastiche">Source</a>
+      <a href="https://github.com/bcollard/pastiche/issues">Issues</a>
+      <a href="https://github.com/bcollard/pastiche/releases">Releases</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <p class="legal">Not affiliated with Apple Inc. or the makers of Copy ’Em. macOS is a trademark of Apple Inc. The clipboard entries shown here are made up.</p>
   </div>
 </footer>
 
